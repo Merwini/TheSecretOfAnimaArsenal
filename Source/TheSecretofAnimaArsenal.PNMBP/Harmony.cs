@@ -8,8 +8,6 @@ namespace tsoa.arsenal.pnmbp;
 [StaticConstructorOnStartup]
 public class HarmonyPatches
 {
-
-
     static HarmonyPatches()
     {
         Harmony harmony = new Harmony("tsoa.arsenal.pnmbp");
@@ -30,13 +28,21 @@ public class HarmonyPatches
             ref Dictionary<string, bool[]> ___legsWhitelistMap,
             ref List<HediffDef> ___armsHediff,
             ref List<HediffDef> ___legsHediff,
-            ref ProstheticNoMissingBodyPartsSettings ___settings,
+#if NET48
+            ProstheticNoMissingBodyPartsSettings ___settings,
+#endif
             bool __state)
         {
             if (!__state)
             {
                 return;
             }
+
+#if NET48
+            var settings = ___settings;
+#else
+            var settings = ProstheticNoMissingBodyPartsMod.settings;
+#endif
             
             int armIndex = -1;
             for (int i = 0; i < ___armsHediff.Count; i++)
@@ -57,7 +63,7 @@ public class HarmonyPatches
                 {
                     HediffDef tierDef = allTiers[i];
                     ___armsHediff.Insert(armIndex, tierDef);
-                    ___armsWhitelistMap[tierDef.defName] = new bool[1] { ___settings.ArmsWhitelist.Any(x => x.EqualsIgnoreCase(tierDef.defName)) };
+                    ___armsWhitelistMap[tierDef.defName] = new bool[1] { settings.ArmsWhitelist.Any(x => x.EqualsIgnoreCase(tierDef.defName)) };
                 }
             }
             
@@ -81,7 +87,8 @@ public class HarmonyPatches
                 {
                     HediffDef tierDef = allLegTiers[i];
                     ___legsHediff.Insert(legIndex, tierDef);
-                    ___legsWhitelistMap[tierDef.defName] = new bool[1] { ___settings.LegsWhitelist.Any(x => x.EqualsIgnoreCase(tierDef.defName)) };
+                    ___legsWhitelistMap[tierDef.defName] = new bool[1] { settings.LegsWhitelist.Any(x => x.EqualsIgnoreCase(tierDef.defName)) };
+                }
             }
         }
 
